@@ -165,6 +165,8 @@ public final class Index {
         var carried = menu.getCarried();
         var click = new Take.Click(pick.left() ? Take.Button.LEFT : Take.Button.RIGHT, pick.shift());
         var decision = Take.decide(click, count(m, pick.kind()), pick.kind().getMaxStackSize(), carried.getCount());
+        boolean inserting = decision.kind() == Take.Kind.INSERT_ALL || decision.kind() == Take.Kind.INSERT_ONE;
+        if (inserting && Transfer.keptOut(carried)) { ManagerMenu.refuseKeptOut(player, carried); return; }
         switch (decision.kind()) {
             case NONE -> { return; }
             case TO_CURSOR, TO_INVENTORY -> {

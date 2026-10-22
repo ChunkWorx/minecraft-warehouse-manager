@@ -72,6 +72,9 @@ and its heading. The grid scrolls under the wheel.
   goes into the manager at once and is routed to its chest within a tick or two; the index
   shows it right away. What the manager has no room for stays in the Insert slot, and comes back
   to you when you close the screen.
+- **Kept out**: an item in `warehousemanager:kept_out`, or a bundle or box carrying one, goes in
+  by no path, a hopper's included (D-0017). The tag holds Vanilla Wheels' keyring, which belongs on
+  its owner; the action bar says "Keyring stays with you. A warehouse won't take it."
 
 The index refreshes every second while the screen is open, so a chest a friend empties by hand
 shows within a second.
@@ -253,6 +256,8 @@ their mod uses the common tags or the usual naming.
   the manager manages, plus what waits in the manager itself.
 - The Insert slot keeps what you put in it: the manager is full; the action bar says what is
   waiting and for which group. Stand another chest and it sorts itself out.
+- A stack will not go in and the action bar says it stays with you: it is in
+  `warehousemanager:kept_out`, or a bundle or box holds something that is (D-0017).
 - A click on the index does nothing: you are not the owner or trusted (the panel beside says
   whose warehouse it is); inserting still works for anyone who can open the screen.
 - A container is not managed when the walk cannot reach it: a wall in between, a container
@@ -331,6 +336,8 @@ tally and the index's tooltip, and a worn bag's sticks at the table. Both runs n
 
 ## Status
 
+**0.9.1**: a keyring, or a bundle or box carrying one, never goes into a warehouse (D-0017);
+Rusty's went in and could not be taken back out.
 **0.8.0**: your other warehouses load as you walk into one of yours, so their stock is counted
 the moment a screen or a table opens rather than a second later.
 **0.7.0**: the fill counts, takes from and gives to your bags as well as your inventory.

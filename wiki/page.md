@@ -38,6 +38,7 @@ each kind in one cell with its total, under headings like *Building / Stone* and
   stack to your inventory. Items come from the nearest chest first.
 - **Putting away:** put a stack in the **Insert** slot (or shift-click it from your inventory) and
   it's sent to the right chest within a tick or two. Anything with no room stays in the slot.
+- **Your keyring stays with you.** The warehouse won't take it, or a bundle with it inside.
 - Hover over a cell for the item and its total.
 
 ## Crafting from the warehouse

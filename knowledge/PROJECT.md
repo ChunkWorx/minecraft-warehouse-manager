@@ -1,6 +1,18 @@
 # Warehouse Manager
 
-Version 0.9.0, built 2026-10-10. Minecraft 1.21.1, NeoForge 21.1.248, Java 21.
+Version 0.9.1, built 2026-10-21.
+
+**0.9.1 (2026-10-21), not released**: a keyring, or a bundle or box carrying one, goes into a warehouse
+by no path (`warehousemanager:kept_out`, [D-0017](decisions/D-0017.md)); Rusty's went in and the index
+could not hand it back (Vanilla Wheels' D-0044 fixes the ring's equality). His ring was restored on the box
+from the 23:31 player file. The gametest server now loads Vanilla Wheels 1.18.2 with Metals and Materials
+1.0.3, and Backpacks+ 0.8.0 (the 0.7.1 jar was gone). 34 GameTests green, the new one caught by two
+mutations. The gametest server and booth load Backpacks+ 0.9.0, which ships with it. Release gate
+(`clean build --no-build-cache`, booth in software on `:7`) green: 92 JUnit, 34 GameTests, 109 booth
+checks; jar sha1 `441ea704`. Released on Rusty's go, 2026-10-21, with Vanilla Wheels 1.18.2 and
+Backpacks+ 0.9.0.
+
+Previously: version 0.9.0, built 2026-10-10. Minecraft 1.21.1, NeoForge 21.1.248, Java 21.
 
 **0.9.0 (2026-10-10), released 2026-10-11 in pack 1.82.0**: the manager has a creative tab of its own,
 **Warehouse Manager** (Rusty, 2026-10-10: a pane for every mod with recipes), and stays in Functional

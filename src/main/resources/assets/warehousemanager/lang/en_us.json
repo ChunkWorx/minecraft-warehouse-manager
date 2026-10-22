@@ -28,6 +28,7 @@
   "warehousemanager.refuse.break": "%s's warehouse. Only trusted players can break that.",
   "warehousemanager.refuse.place": "%s's manager already runs this building (at %s).",
   "warehousemanager.refuse.place.unowned": "A manager already runs this building (at %s).",
+  "warehousemanager.refuse.kept_out": "%s stays with you. A warehouse won't take it.",
   "warehousemanager.roster.title.mine": "Your warehouse",
   "warehousemanager.roster.title.owned": "%s's warehouse",
   "warehousemanager.roster.title.unowned": "Unclaimed warehouse",

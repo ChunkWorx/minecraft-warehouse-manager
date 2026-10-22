@@ -61,6 +61,8 @@ public final class ManagerBlockEntity extends BlockEntity {
     private static final Component TITLE = Component.translatable("container.warehousemanager.manager");
     private final SimpleContainer buffer = new SimpleContainer(54) {
         @Override public boolean stillValid(Player player) { return Container.stillValidBlockEntity(ManagerBlockEntity.this, player); }
+        /** A kept-out item goes in by no path: the Insert slot, a shift-click, the index, a hopper (D-0017). */
+        @Override public boolean canPlaceItem(int slot, ItemStack stack) { return !Transfer.keptOut(stack); }
     };
     private List<Unit> units = List.of();
     private List<Spot> spots = List.of();

@@ -27,7 +27,10 @@ public final class ManagerMenu extends AbstractContainerMenu {
         super(WarehouseManager.MENU.get(), containerId);
         this.manager = manager;
         this.player = inventory.player;
-        addSlot(new Slot(insert, 0, INSERT_X, INSERT_Y) { @Override public void setChanged() { super.setChanged(); sink(); } });
+        addSlot(new Slot(insert, 0, INSERT_X, INSERT_Y) {
+            @Override public void setChanged() { super.setChanged(); sink(); }
+            @Override public boolean mayPlace(ItemStack stack) { return !Transfer.keptOut(stack); }
+        });
         for (int r = 0; r < 3; r++) for (int c = 0; c < 9; c++) addSlot(new Slot(inventory, c + r * 9 + 9, 8 + c * 18, INVENTORY_Y + r * 18));
         for (int c = 0; c < 9; c++) addSlot(new Slot(inventory, c, 8 + c * 18, HOTBAR_Y));
     }
@@ -63,10 +66,21 @@ public final class ManagerMenu extends AbstractContainerMenu {
             if (!moveItemStackTo(stack, 1, slots.size(), true)) return ItemStack.EMPTY;
         } else {
             if (manager == null) return ItemStack.EMPTY;
+            if (Transfer.keptOut(stack)) { refuseKeptOut(player, stack); return ItemStack.EMPTY; }
             if (Transfer.insert(stack, manager.buffer()) == 0) return ItemStack.EMPTY;
         }
         if (stack.isEmpty()) slot.setByPlayer(ItemStack.EMPTY); else slot.setChanged();
         return before;
+    }
+    /** effects: a click putting a kept-out item into the Insert slot says why it stays on the cursor. */
+    @Override public void clicked(int slotId, int button, net.minecraft.world.inventory.ClickType type, Player player) {
+        if (slotId == INSERT && type == net.minecraft.world.inventory.ClickType.PICKUP && Transfer.keptOut(getCarried())) refuseKeptOut(player, getCarried());
+        super.clicked(slotId, button, type, player);
+    }
+    /** effects: on the server, tells the player on the action bar that a warehouse keeps the item out (D-0017). */
+    static void refuseKeptOut(Player player, ItemStack stack) {
+        if (player instanceof net.minecraft.server.level.ServerPlayer server)
+            server.displayClientMessage(net.minecraft.network.chat.Component.translatable("warehousemanager.refuse.kept_out", stack.getHoverName()), true);
     }
     @Override public boolean stillValid(Player player) {
         return manager == null || (Container.stillValidBlockEntity(manager, player) && manager.permits(player, Access.Action.OPEN_MANAGER));

@@ -41,6 +41,9 @@ public final class WarehouseManager {
     private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, ID);
     /** Containers the manager tracks: {@code warehousemanager:managed}. */
     public static final TagKey<Block> MANAGED = TagKey.create(Registries.BLOCK, id("managed"));
+    /** Items a warehouse never takes in, since they belong on their owner (D-0017): {@code warehousemanager:kept_out},
+     * Vanilla Wheels' keyring among them. */
+    public static final TagKey<net.minecraft.world.item.Item> KEPT_OUT = TagKey.create(Registries.ITEM, id("kept_out"));
     public static final DeferredBlock<ManagerBlock> BLOCK = BLOCKS.registerBlock("warehouse_manager", ManagerBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.5F).sound(SoundType.WOOD).ignitedByLava());
     public static final DeferredItem<BlockItem> ITEM = ITEMS.registerSimpleBlockItem(BLOCK);

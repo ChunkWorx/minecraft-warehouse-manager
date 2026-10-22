@@ -85,7 +85,11 @@ configurations { gametestImplementation.extendsFrom implementation }
 // Backpacks+ on the gametest server and in the booth, so the fill is proven against a real bag: the
 // version the pack ships, built in its own repo first. `files` drops a missing jar without a word,
 // which left the bag tests with no bag once that repo built its next version, so both runs check.
-def backpacksJar = file('../minecraft-backpacks-plus/build/libs/backpacksplus-0.7.1.jar')
+def backpacksJar = file('../minecraft-backpacks-plus/build/libs/backpacksplus-0.9.0.jar')
+// Vanilla Wheels on the gametest server, so the kept-out tag (D-0017) is proven against the real keyring;
+// it needs Metals and Materials, the version the pack ships.
+def wheelsJar = file('../minecraft-vanilla-wheels/build/libs/vanillawheels-1.18.2.jar')
+def metalsJar = file('../minecraft-metals-and-materials/build/libs/metalsandmaterials-1.0.3.jar')
 dependencies {
     // Carried (D-0015): the pooled fill counts, takes and gives what the player carries, their bags
     // included. Nested, as every consumer nests it; `./gradlew publishToMavenLocal` in
@@ -97,6 +101,8 @@ dependencies {
         }
     }
     gametestRuntimeOnly files(backpacksJar)
+    gametestRuntimeOnly files(wheelsJar)
+    gametestRuntimeOnly files(metalsJar)
     implementation sourceSets.domain.output
     gametestImplementation sourceSets.main.output
     gametestImplementation sourceSets.domain.output
@@ -118,6 +124,8 @@ tasks.named('processResources') {
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 tasks.matching { it.name in ['runGameTestServer', 'runPhotoBooth'] }.configureEach {
     doFirst { if (!backpacksJar.exists()) throw new GradleException("Backpacks+ is missing at ${backpacksJar}: build minecraft-backpacks-plus first") }
+    doFirst { if (!wheelsJar.exists()) throw new GradleException("Vanilla Wheels is missing at ${wheelsJar}: build minecraft-vanilla-wheels first") }
+    doFirst { if (!metalsJar.exists()) throw new GradleException("Metals and Materials is missing at ${metalsJar}: build minecraft-metals-and-materials first") }
 }
 tasks.named('runGameTestServer') { task ->
     doLast {

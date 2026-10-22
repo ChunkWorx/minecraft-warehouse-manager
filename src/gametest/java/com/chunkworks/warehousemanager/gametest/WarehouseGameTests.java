@@ -850,6 +850,47 @@ public final class WarehouseGameTests {
             h.succeed();
         });
     }
+    /** D-0017: Vanilla Wheels' keyring, and a bundle carrying one, go into a warehouse by no path -- the Insert
+     * slot, a shift-click, a click on the index with it on the cursor, a hopper -- while a bundle without one
+     * still does. Rusty, 2026-10-21: his ring went in and would not come back out. */
+    @GameTest(template = "house", timeoutTicks = 400, skyAccess = true) public void aKeyringIsKeptOutOfTheWarehouse(GameTestHelper h) {
+        house(h);
+        h.setBlock(MANAGER, WarehouseManager.BLOCK.get());
+        h.runAtTickTime(200, () -> {
+            var m = manager(h);
+            var ringItem = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("vanillawheels", "keyring"));
+            h.assertTrue(ringItem != Items.AIR, "Vanilla Wheels is on the gametest server");
+            var ring = new ItemStack(ringItem);
+            h.assertTrue(ring.is(WarehouseManager.KEPT_OUT), "the keyring is in warehousemanager:kept_out");
+            var player = mock(h, MANAGER.south());
+            var menu = new ManagerMenu(25, player.getInventory(), m);
+            player.containerMenu = menu;
+            h.assertTrue(!menu.slots.get(ManagerMenu.INSERT).mayPlace(ring), "the Insert slot refuses the ring");
+            menu.setCarried(ring.copy());
+            menu.clicked(ManagerMenu.INSERT, 0, net.minecraft.world.inventory.ClickType.PICKUP, player);
+            h.assertTrue(menu.getCarried().is(ringItem) && menu.inserted().isEmpty(), "a click on the Insert slot leaves it on the cursor: " + menu.getCarried() + " / " + menu.inserted());
+            Index.pick(player, new Index.Pick(menu.containerId, new ItemStack(Items.STONE), true, false));
+            h.assertTrue(menu.getCarried().is(ringItem), "a click on the index leaves it on the cursor: " + menu.getCarried());
+            menu.setCarried(ItemStack.EMPTY);
+            player.getInventory().setItem(0, ring.copy());
+            var moved = menu.quickMoveStack(player, 28);
+            h.assertTrue(moved.isEmpty() && player.getInventory().getItem(0).is(ringItem), "a shift-click leaves it in the hotbar: " + player.getInventory().getItem(0));
+            var bundle = new ItemStack(Items.BUNDLE);
+            bundle.set(net.minecraft.core.component.DataComponents.BUNDLE_CONTENTS, new net.minecraft.world.item.component.BundleContents(List.of(ring.copy())));
+            player.getInventory().setItem(1, bundle);
+            moved = menu.quickMoveStack(player, 29);
+            h.assertTrue(moved.isEmpty() && player.getInventory().getItem(1).is(Items.BUNDLE), "a bundle carrying it stays too");
+            var hopperLeft = net.minecraft.world.level.block.entity.HopperBlockEntity.addItem(null, m.buffer(), ring.copy(), null);
+            h.assertTrue(hopperLeft.is(ringItem), "a hopper cannot push it in");
+            for (int i = 0; i < m.buffer().getContainerSize(); i++) h.assertTrue(m.buffer().getItem(i).isEmpty(), "the buffer took nothing: " + m.buffer().getItem(i));
+            var plain = new ItemStack(Items.BUNDLE);
+            plain.set(net.minecraft.core.component.DataComponents.BUNDLE_CONTENTS, new net.minecraft.world.item.component.BundleContents(List.of(new ItemStack(Items.STRING, 3))));
+            player.getInventory().setItem(2, plain);
+            moved = menu.quickMoveStack(player, 30);
+            h.assertTrue(!moved.isEmpty() && player.getInventory().getItem(2).isEmpty(), "a bundle of string goes in as ever");
+            h.succeed();
+        });
+    }
     @GameTest(template = "house", timeoutTicks = 200, skyAccess = true) public void breakingTheManagerSpillsItsBuffer(GameTestHelper h) {
         house(h);
         h.setBlock(MANAGER, WarehouseManager.BLOCK.get());
