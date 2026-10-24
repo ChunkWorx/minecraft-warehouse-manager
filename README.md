@@ -192,8 +192,8 @@ owner, the trusted, and everyone else. What the tiers get:
 | Breaking a held container or the manager | yes | refused |
 | Changing who is trusted | owner only | no |
 
-A refusal shows on the action bar: "Rusty's warehouse. You're not on the trusted list." for an
-open, "Rusty's warehouse. Only trusted players can break that." for a break. Right-clicking a
+A refusal shows on the action bar: "Alex's warehouse. You're not on the trusted list." for an
+open, "Alex's warehouse. Only trusted players can break that." for a break. Right-clicking a
 held chest while holding a block still places the block against it, as vanilla does when a
 block does not open. Withdrawing trust closes any of the warehouse's containers that player has
 open on the server's next tick. The manager itself keeps sorting, routing and furnishing for
@@ -337,7 +337,7 @@ tally and the index's tooltip, and a worn bag's sticks at the table. Both runs n
 ## Status
 
 **0.9.1**: a keyring, or a bundle or box carrying one, never goes into a warehouse (D-0017);
-Rusty's went in and could not be taken back out.
+One went in and could not be taken back out.
 **0.8.0**: your other warehouses load as you walk into one of yours, so their stock is counted
 the moment a screen or a table opens rather than a second later.
 **0.7.0**: the fill counts, takes from and gives to your bags as well as your inventory.
@@ -348,7 +348,7 @@ only while you use one, and the trusted list is one for all of them. Old per-man
 merged into it.
 **0.5.1**: a click never breaks down what it is making to make that thing's ingredients. 0.5.0
 guarded only the parts below the recipe clicked, so iron from nuggets, clicked with ingots in the
-chests, broke an ingot into nuggets to make the ingot (Rusty's report); now it is short of the
+chests, broke an ingot into nuggets to make the ingot (a player's report); now it is short of the
 nuggets, and the book and EMI no longer light it.
 **0.5.0**: a part the building could make at the table counts as available, all the way down (a
 rifle from receivers from steel from iron and coal), in the vanilla book and in EMI, and a click

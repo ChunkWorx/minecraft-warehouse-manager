@@ -1,4 +1,4 @@
-/* Copyright (C) 2026 Rusty Shackleford and nfx. SPDX-License-Identifier: AGPL-3.0-or-later */
+/* Copyright (C) 2026 Chunkworks. SPDX-License-Identifier: AGPL-3.0-or-later */
 package com.chunkworks.warehousemanager.gametest;
 
 import com.chunkworks.warehousemanager.*;
@@ -413,7 +413,7 @@ public final class WarehouseGameTests {
             h.succeed();
         });
     }
-    /** Rusty's receiver, steel in hand and redstone only in the chests, flashed red and did not
+    /** the reported receiver, steel in hand and redstone only in the chests, flashed red and did not
      * fill (2026-09-24). A recipe with one ingredient in the inventory and the other only in the
      * building fills like any other: the coal in hand covers the torch's coal-or-charcoal (a tag
      * ingredient, as steel is), the stick is drawn from the chest, nothing is short; and the other
@@ -506,7 +506,7 @@ public final class WarehouseGameTests {
             h.succeed();
         });
     }
-    /** Rusty's receiver (2026-09-24), three steel over a redstone with two empty cells, "flashed
+    /** the reported receiver (2026-09-24), three steel over a redstone with two empty cells, "flashed
      * red all around" and did not fill, and was taken for a mixed-source failure. Vanilla's
      * craftability check answers one item per pattern cell, air for an empty one, and the fill
      * read the air as an ingredient nobody holds. A bucket, three iron with two gaps, fills from
@@ -545,7 +545,7 @@ public final class WarehouseGameTests {
             h.succeed();
         });
     }
-    /** Rusty (2026-09-24): bullets craft eight at a time and clicking the recipe again should pile
+    /** 2026-09-24: bullets craft eight at a time and clicking the recipe again should pile
      * the grid up, as vanilla's book does from the inventory, instead of doing nothing. Each
      * click on a recipe the grid already holds draws one more craft from the chests; a
      * shift-click draws the most the chests allow. */
@@ -635,7 +635,7 @@ public final class WarehouseGameTests {
             h.succeed();
         });
     }
-    /** Rusty, 2026-09-27: clicking iron from nuggets with only ingots in the building broke an ingot
+    /** 2026-09-27: clicking iron from nuggets with only ingots in the building broke an ingot
      * into nuggets to make the ingot (D-0013). The click makes nothing, places nothing and draws
      * nothing; the five ingots stay in the chest. With nine nuggets in the chest too, the same click
      * fills from them as ever and the ingots are still not touched. */
@@ -852,7 +852,7 @@ public final class WarehouseGameTests {
     }
     /** D-0017: Vanilla Wheels' keyring, and a bundle carrying one, go into a warehouse by no path -- the Insert
      * slot, a shift-click, a click on the index with it on the cursor, a hopper -- while a bundle without one
-     * still does. Rusty, 2026-10-21: his ring went in and would not come back out. */
+     * still does. 2026-10-21: his ring went in and would not come back out. */
     @GameTest(template = "house", timeoutTicks = 400, skyAccess = true) public void aKeyringIsKeptOutOfTheWarehouse(GameTestHelper h) {
         house(h);
         h.setBlock(MANAGER, WarehouseManager.BLOCK.get());
@@ -1302,7 +1302,7 @@ public final class WarehouseGameTests {
         h.succeed();
     }
 
-    /** The mod's own creative tab (Rusty, 2026-10-10): the manager, which stays in Functional Blocks too. */
+    /** The mod's own creative tab (2026-10-10): the manager, which stays in Functional Blocks too. */
     @GameTest(template = "house", timeoutTicks = 20) public void theManagerHasATabOfItsOwnAndStaysInFunctionalBlocks(GameTestHelper h) {
         CreativeModeTab.ItemDisplayParameters params = new CreativeModeTab.ItemDisplayParameters(h.getLevel().enabledFeatures(), true, h.getLevel().registryAccess());
         CreativeModeTab ours = WarehouseManager.CREATIVE_TAB.get();

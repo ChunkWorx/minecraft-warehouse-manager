@@ -1,4 +1,4 @@
-/* Copyright (C) 2026 Rusty Shackleford and nfx. SPDX-License-Identifier: AGPL-3.0-or-later */
+/* Copyright (C) 2026 Chunkworks. SPDX-License-Identifier: AGPL-3.0-or-later */
 package com.chunkworks.warehousemanager;
 
 import com.chunkworks.carried.api.Carried;
@@ -227,7 +227,7 @@ public final class Pooled {
         var level = player.serverLevel();
         boolean limited = level.getGameRules().getBoolean(GameRules.RULE_LIMITED_CRAFTING);
         // Vanilla's placement silently refuses a recipe the player has not unlocked, and many
-        // modded recipes have no unlock advancement at all (Immersive Aircraft ships none: Rusty's
+        // modded recipes have no unlock advancement at all (Immersive Aircraft ships none: a reported
         // propeller never filled). EMI's own fill never asked, so the pooled fill must not either:
         // unlock it now, as crafting it by hand would, unless the world limits crafting to
         // unlocked recipes (D-0007).
@@ -253,7 +253,7 @@ public final class Pooled {
         }
         // Vanilla's count for the click: a shift-click the most, a click one craft, or one more
         // than the grid already holds when it holds this recipe, so clicking again piles the grid
-        // up (Rusty's bullets, eight a craft, clicked eight times for a stack); never past the
+        // up (the reported bullets, eight a craft, clicked eight times for a stack); never past the
         // smallest stack the chosen items make. The most counts what can still be made.
         int stackCap = Integer.MAX_VALUE;
         for (var pick : one.picks()) stackCap = Math.min(stackCap, item(pick).getDefaultMaxStackSize());
@@ -289,7 +289,7 @@ public final class Pooled {
             return;
         }
         // Vanilla answers one item per cell of the recipe's pattern, and for an empty cell that
-        // item is air: a shaped recipe with gaps (a bucket, Rusty's receiver) must not be read as
+        // item is air: a shaped recipe with gaps (a bucket, the reported receiver) must not be read as
         // needing air, which nobody holds, or nothing is drawn and vanilla answers with its ghost.
         var chosenIds = new ArrayList<String>();
         for (int id : chosen) {

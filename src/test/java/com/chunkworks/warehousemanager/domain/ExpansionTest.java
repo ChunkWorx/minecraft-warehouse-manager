@@ -1,4 +1,4 @@
-/* Copyright (C) 2026 Rusty Shackleford and nfx. SPDX-License-Identifier: AGPL-3.0-or-later */
+/* Copyright (C) 2026 Chunkworks. SPDX-License-Identifier: AGPL-3.0-or-later */
 package com.chunkworks.warehousemanager.domain;
 
 import com.chunkworks.warehousemanager.domain.Expansion.*;
@@ -18,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * and coal before a block is broken); the ingot-nugget-block cycle terminating short with nothing
  * on hand and served by nuggets or a block when they are; the chain of what is being made: the
  * recipe's own result on hand is never broken down for its ingredients (the ingot from nuggets
- * with only ingots and a block on hand, Rusty's report), nor at any depth, while the same path
+ * with only ingots and a block on hand, a player's report), nor at any depth, while the same path
  * serves any other result, and a rule may spend its own result from what is on hand, at the top
  * and below it; a shared material never counted twice;
  * one kind per cell (a coal and a charcoal fill two cells for one craft but not one cell for two);
@@ -128,7 +128,7 @@ final class ExpansionTest {
         assertEquals(List.of(new Pooling.Shortage(nine(NUGGET).get(0), 1)), plan(List.of(List.of(NUGGET)), 1, Map.of(), METALS, 8).shortages(), "nor a nugget from an ingot from nuggets");
     }
     @Test void anIngotIsNeverMadeFromNuggetsBrokenFromIngots() {
-        // Rusty, 2026-09-27: the ingot-from-nuggets recipe, clicked with ingots in the chests and no
+        // 2026-09-27: the ingot-from-nuggets recipe, clicked with ingots in the chests and no
         // nuggets, broke an ingot into nuggets to make the ingot.
         var p = Expansion.plan(STEEL, nine(NUGGET), 1, Map.of(STEEL, 5, BLOCK, 1), METALS, 8);
         assertEquals(List.of(), p.steps(), "no ingot is broken, nor a block, to make the ingot");

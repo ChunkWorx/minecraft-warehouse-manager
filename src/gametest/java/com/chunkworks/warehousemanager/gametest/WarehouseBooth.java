@@ -1,4 +1,4 @@
-/* Copyright (C) 2026 Rusty Shackleford and nfx. SPDX-License-Identifier: AGPL-3.0-or-later */
+/* Copyright (C) 2026 Chunkworks. SPDX-License-Identifier: AGPL-3.0-or-later */
 package com.chunkworks.warehousemanager.gametest;
 
 import com.chunkworks.warehousemanager.*;
@@ -40,7 +40,7 @@ import java.util.function.Consumer;
  * manager, photographed after it settles: the row of labelled chests, one sign up close, the
  * double chest's two signs, the block itself, and its chest screen; then the recipe book and
  * EMI drawing from the chests, the furnished hut, the trust panel before and after a click, and
- * a stranger's refusal at nfx's hut; then a second warehouse 2,048 blocks east, unloaded, coming
+ * a stranger's refusal at a friend's hut; then a second warehouse 2,048 blocks east, unloaded, coming
  * into reach as the player walks into the room (D-0016), its copper filling a grid, and the index's
  * breakdown of what each warehouse holds (D-0014); last, a worn Backpacks+ bag's sticks counted by EMI at the table
  * and filled into a stone pickaxe with the chests' cobblestone (D-0015). Screenshots need a human
@@ -51,7 +51,7 @@ public final class WarehouseBooth {
     private static final BlockPos MANAGER = new BlockPos(0, 100, 5), HUT_MANAGER = new BlockPos(16, 100, -2), TABLE = new BlockPos(3, 100, 3);
     private static final BlockPos FAR_MANAGER = new BlockPos(2052, 100, 4), FAR_CHEST = new BlockPos(2055, 100, 5);
     private static final net.minecraft.world.level.ChunkPos FAR_CHUNK = new net.minecraft.world.level.ChunkPos(FAR_MANAGER);
-    private static final UUID NFX = UUID.nameUUIDFromBytes("nfx".getBytes(StandardCharsets.UTF_8)), JDRUM = UUID.nameUUIDFromBytes("Jdrum12".getBytes(StandardCharsets.UTF_8));
+    private static final UUID FRIEND = UUID.nameUUIDFromBytes("Alder".getBytes(StandardCharsets.UTF_8)), STEVE = UUID.nameUUIDFromBytes("Steve".getBytes(StandardCharsets.UTF_8));
     private static int tick;
     private static boolean emiFilled;
     @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
@@ -208,7 +208,7 @@ public final class WarehouseBooth {
                     photo(mc, "08-emi-fill-from-chests");
                     mc.player.closeContainer();
                 }
-                // Rusty's receiver (2026-09-24): one ingredient in hand, the other only in the chests,
+                // the reported receiver (2026-09-24): one ingredient in hand, the other only in the chests,
                 // flashed red in EMI and did not fill. Sticks in hand, redstone in the chests, a
                 // redstone torch through EMI's own fill.
                 case 535 -> server(mc, p -> { p.getInventory().clearContent(); p.getInventory().setItem(0, new ItemStack(Items.STICK, 4));
@@ -230,13 +230,13 @@ public final class WarehouseBooth {
                     mc.player.closeContainer();
                 }
                 // Ownership (D-0006): the booth player claims the room's manager, two players this
-                // world has seen appear in the trust panel, a click trusts one; then nfx's hut
+                // world has seen appear in the trust panel, a click trusts one; then a friend's hut
                 // refuses the booth player at the manager and at a chest, on the action bar.
                 case 545 -> server(mc, p -> {
                     var m = (ManagerBlockEntity) p.serverLevel().getBlockEntity(MANAGER);
                     check(m.claim(p), "the booth player claims the room's manager");
                     forget(p.server, p.getUUID());
-                    seen(p.server, NFX, "nfx"); seen(p.server, JDRUM, "Jdrum12");
+                    seen(p.server, FRIEND, "Alder"); seen(p.server, STEVE, "Steve");
                     p.teleportTo(p.serverLevel(), 0.5, 100, 3.5, 180, 8);
                 });
                 case 560 -> server(mc, p -> ((ManagerBlockEntity) p.serverLevel().getBlockEntity(MANAGER)).open(p));
@@ -258,21 +258,21 @@ public final class WarehouseBooth {
                 }
                 case 610 -> server(mc, p -> {
                     var hut = (ManagerBlockEntity) p.serverLevel().getBlockEntity(HUT_MANAGER);
-                    check(hut.claim(NFX, "nfx"), "nfx owns the hut");
+                    check(hut.claim(FRIEND, "Alder"), "a friend owns the hut");
                     p.teleportTo(p.serverLevel(), 13.5, 100, -1.5, -90, 10);
                 });
                 case 640 -> server(mc, p -> {
                     var result = p.gameMode.useItemOn(p, p.serverLevel(), ItemStack.EMPTY, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(HUT_MANAGER).add(-0.5, 0, 0), Direction.WEST, HUT_MANAGER, false));
-                    check(p.containerMenu == p.inventoryMenu, "a stranger is refused at nfx's manager: " + result);
+                    check(p.containerMenu == p.inventoryMenu, "a stranger is refused at a friend's manager: " + result);
                 });
                 case 650 -> photo(mc, "11-refused-at-the-door");
                 case 655 -> server(mc, p -> {
                     var hut = (ManagerBlockEntity) p.serverLevel().getBlockEntity(HUT_MANAGER);
                     var chest = hut.units().get(0).primary();
                     var result = p.gameMode.useItemOn(p, p.serverLevel(), ItemStack.EMPTY, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(chest), Direction.UP, chest, false));
-                    check(p.containerMenu == p.inventoryMenu, "a stranger is refused at nfx's chest: " + result);
+                    check(p.containerMenu == p.inventoryMenu, "a stranger is refused at a friend's chest: " + result);
                 });
-                // Rusty's receiver (2026-09-24) again, closer to the report: the same item split
+                // the reported receiver (2026-09-24) again, closer to the report: the same item split
                 // between hand and chests (five iron in hand, the chests' five, a block of iron
                 // needs nine), then the real recipe, three steel by tag and a redstone by tag, with
                 // the pack's Ranged Weapons Mod and Metals and Materials jars in run/booth/mods.
@@ -304,7 +304,7 @@ public final class WarehouseBooth {
                     mc.player.closeContainer();
                 }
                 // A recipe with gaps in its pattern, the bucket, which vanilla's craftability check
-                // answers with air for the empty cells: the cause of Rusty's receiver not filling.
+                // answers with air for the empty cells: the cause of the reported receiver not filling.
                 // The block took four of the chests' five iron, so five more go in through the buffer.
                 case 717 -> server(mc, p -> { p.getInventory().clearContent(); p.getInventory().setItem(0, new ItemStack(Items.IRON_INGOT, 1));
                     var m = (ManagerBlockEntity) p.serverLevel().getBlockEntity(MANAGER);
@@ -334,7 +334,7 @@ public final class WarehouseBooth {
                     photo(mc, "08d2-emi-fill-bucket-twice");
                     mc.player.closeContainer();
                 }
-                // Rusty's receiver itself: three steel by tag, two in hand and eight in the chests, a redstone by tag in the chests.
+                // the reported receiver itself: three steel by tag, two in hand and eight in the chests, a redstone by tag in the chests.
                 case 736 -> {
                     if (!net.neoforged.fml.ModList.get().isLoaded("rangedweaponsmod")) { LOG.info("warehousemanager booth: Ranged Weapons Mod not in run/booth/mods, the receiver steps are skipped"); break; }
                     server(mc, p -> { p.getInventory().clearContent();

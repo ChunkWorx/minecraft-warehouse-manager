@@ -1,4 +1,4 @@
-/* Copyright (C) 2026 Rusty Shackleford and nfx. SPDX-License-Identifier: AGPL-3.0-or-later */
+/* Copyright (C) 2026 Chunkworks. SPDX-License-Identifier: AGPL-3.0-or-later */
 package com.chunkworks.warehousemanager.domain;
 
 import java.util.*;
@@ -92,7 +92,7 @@ public final class Expansion {
      * {@code result} down: no item on the chain is made again below itself, and no cell takes an
      * item that is on the chain above the rule it belongs to, from what is on hand or by making it,
      * since spending what is being made to make its own ingredients gains nothing (an ingot is not
-     * broken into nuggets to make the ingot, Rusty's report of 2026-09-27). A rule may still spend
+     * broken into nuggets to make the ingot, a report of 2026-09-27). A rule may still spend
      * its own result from what is on hand. A cell that fails is reported short by the crafts its
      * best option cannot cover, and the plan goes on to the next cell so every shortage is named.
      * {@code available} is not modified. */

@@ -5,7 +5,7 @@ license="AGPL-3.0-or-later"
 modId="warehousemanager"
 version="${version}"
 displayName="Warehouse Manager"
-authors="Rusty Shackleford and nfx"
+authors="Chunkworks"
 description="A block that finds every chest in its building, sorts them into sensible groups, labels them with signs, and lets crafting tables in the building draw on them."
 [[mixins]]
 config="warehousemanager.mixins.json"

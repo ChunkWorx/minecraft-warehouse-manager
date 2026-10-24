@@ -1,4 +1,4 @@
-/* Copyright (C) 2026 Rusty Shackleford and nfx. SPDX-License-Identifier: AGPL-3.0-or-later */
+/* Copyright (C) 2026 Chunkworks. SPDX-License-Identifier: AGPL-3.0-or-later */
 package com.chunkworks.warehousemanager;
 
 import net.minecraft.core.registries.Registries;
@@ -52,7 +52,7 @@ public final class WarehouseManager {
     public static final DeferredHolder<MenuType<?>, MenuType<ManagerMenu>> MENU =
             MENUS.register("warehouse_manager", () -> new MenuType<>(ManagerMenu::new, FeatureFlags.DEFAULT_FLAGS));
 
-    /** The mod's own creative tab (Rusty, 2026-10-10: a pane for every mod with recipes): the manager, its one item; it stays in Functional Blocks too. */
+    /** The mod's own creative tab (2026-10-10: a pane for every mod with recipes): the manager, its one item; it stays in Functional Blocks too. */
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> CREATIVE_TAB = TABS.register("main", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.warehousemanager"))
             .icon(() -> ITEM.get().getDefaultInstance())
