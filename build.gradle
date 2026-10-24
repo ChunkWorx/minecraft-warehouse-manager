@@ -88,7 +88,7 @@ configurations { gametestImplementation.extendsFrom implementation }
 def backpacksJar = file('../minecraft-backpacks-plus/build/libs/backpacksplus-0.9.0.jar')
 // Vanilla Wheels on the gametest server, so the kept-out tag (D-0017) is proven against the real keyring;
 // it needs Metals and Materials, the version the pack ships.
-def wheelsJar = file('../minecraft-vanilla-wheels/build/libs/vanillawheels-1.18.2.jar')
+def wheelsJar = file('../minecraft-vanilla-wheels/build/libs/vanillawheels-1.18.3.jar')
 def metalsJar = file('../minecraft-metals-and-materials/build/libs/metalsandmaterials-1.0.3.jar')
 dependencies {
     // Carried (D-0015): the pooled fill counts, takes and gives what the player carries, their bags
