@@ -267,8 +267,8 @@ their mod uses the common tags or the usual naming.
 - A container is not managed when the walk cannot reach it: a wall in between, a container
   under open sky, or a building past the 20,000-cell cap. Put a roof over it or move the manager
   nearer.
-- A container nobody can read or reach (no sign on it, no side that could take one, something on
-  top of it), such as a drop chest fed by hoppers under the floor, is an **inbox**: the manager
+- A container nobody can see or reach (every side and its top against a solid block, a hopper or
+  another container), such as a drop chest fed by hoppers under the floor, is an **inbox**: the manager
   empties it into the warehouse and never stores anything in it (D-0018). A chest set into a floor
   with its lid open to the room is still storage.
 - Breaking the manager spills whatever was waiting in it. Signs stay, claims are released.
@@ -343,6 +343,7 @@ tally and the index's tooltip, and a worn bag's sticks at the table. Both runs n
 
 ## Status
 
+**0.10.1**: a chest whose only open side holds a neighbour's sign is storage again, not an inbox.
 **0.10.0**: a group's chests stand together and are numbered in order, and a chest hidden under
 the floor (a hoppers' drop chest) is an inbox, emptied and never storage (D-0018).
 **0.9.1**: a keyring, or a bundle or box carrying one, never goes into a warehouse (D-0017);

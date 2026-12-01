@@ -245,12 +245,17 @@ public final class WarehouseGameTests {
         // one flush with the floor, its lid open to the room, which stays storage.
         var sealed = new BlockPos(12, 1, 3);
         var flush = new BlockPos(6, 1, 6);
+        // And one under a chest whose only open face holds a neighbour's sign (a corner of a room
+        // stacked with chests): it can be seen and opened, so it is storage.
+        var corner = new BlockPos(12, 1, 5);
         h.setBlock(sealed, chest(Direction.WEST, ChestType.SINGLE));
         h.setBlock(flush, chest(Direction.NORTH, ChestType.SINGLE));
+        h.setBlock(corner, chest(Direction.WEST, ChestType.SINGLE));
+        h.setBlock(new BlockPos(11, 1, 5), Blocks.OAK_WALL_SIGN.defaultBlockState().setValue(WallSignBlock.FACING, Direction.SOUTH));
         fill(chestAt(h, sealed), Items.COBBLESTONE, 20, Items.BREAD, 5, Items.IRON_INGOT, 2);
         fill(chestAt(h, flush), Items.STONE, 3);
         var before = census(h);
-        count(chestAt(h, sealed), before); count(chestAt(h, flush), before);
+        count(chestAt(h, sealed), before); count(chestAt(h, flush), before); count(chestAt(h, corner), before);
         h.setBlock(MANAGER, WarehouseManager.BLOCK.get());
         h.succeedWhen(() -> {
             var m = manager(h);
@@ -262,8 +267,10 @@ public final class WarehouseGameTests {
             h.assertTrue(chestAt(h, sealed).isEmpty(), "the sealed chest is emptied");
             var open = m.units().stream().filter(u -> u.primary().equals(h.absolutePos(flush))).findFirst();
             h.assertTrue(open.isPresent() && m.plan().labels().containsKey(open.get().id()), "the chest open to the room keeps a group");
+            var nook = m.units().stream().filter(u -> u.primary().equals(h.absolutePos(corner))).findFirst();
+            h.assertTrue(nook.isPresent() && m.plan().labels().containsKey(nook.get().id()), "the chest beside another's sign keeps a group");
             var after = census(h);
-            count(chestAt(h, sealed), after); count(chestAt(h, flush), after);
+            count(chestAt(h, sealed), after); count(chestAt(h, flush), after); count(chestAt(h, corner), after);
             h.assertTrue(after.equals(before), "every item is still in the building: " + before + " -> " + after);
         });
     }

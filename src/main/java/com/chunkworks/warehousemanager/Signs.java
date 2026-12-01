@@ -61,20 +61,21 @@ final class Signs {
         }
         return null;
     }
-    /** effects: true when the unit is an inbox (D-0018): no sign labels it, no horizontal face of
-     * it could take a wall sign, and every block of it is covered from above, so a player can
-     * neither read nor reach it (a chest fed by hoppers under a floor). A chest flush with a floor,
-     * its lid open to the room, is not sealed. */
+    /** effects: true when the unit is an inbox (D-0018): every horizontal face and the top of every
+     * block of it meets a block with collision (stone, a hopper, another chest), so no player can
+     * see, reach or label it (a chest fed by hoppers under a floor). A face holding air, a sign or a
+     * torch is open: a corner chest whose one open face carries a neighbour's sign is storage, and so
+     * is a chest flush with a floor, its lid open to the room. */
     static boolean sealed(Level level, ManagerBlockEntity.Unit unit) {
-        if (!nearby(level, unit, 1, new HashSet<>()).isEmpty()) return false;
         for (var base : unit.positions()) {
-            if (level.getBlockState(base.above()).isAir()) return false;
-            for (var d : Direction.Plane.HORIZONTAL) {
-                var pos = base.relative(d);
-                if (level.getBlockState(pos).isAir() && Blocks.OAK_WALL_SIGN.defaultBlockState().setValue(WallSignBlock.FACING, d).canSurvive(level, pos)) return false;
-            }
+            if (open(level, base.above(), unit)) return false;
+            for (var d : Direction.Plane.HORIZONTAL) if (open(level, base.relative(d), unit)) return false;
         }
         return true;
+    }
+    private static boolean open(Level level, BlockPos pos, ManagerBlockEntity.Unit unit) {
+        if (unit.positions().contains(pos)) return false;
+        return level.getBlockState(pos).getCollisionShape(level, pos).isEmpty();
     }
     /** effects: writes the four lines on the sign's front unless they already read so. */
     static void write(Level level, BlockPos pos, List<String> lines) {

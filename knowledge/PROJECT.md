@@ -1,12 +1,18 @@
 # Warehouse Manager
 
-Version 0.10.0, built 2026-11-30.
+Version 0.10.1, built 2026-11-30.
 
-**0.10.0 (2026-11-30), not released**: a group's containers stay together and are numbered in walking
+**0.10.1 (2026-11-30), not released**: the inbox rule tightened (D-0018's amendment): a container is sealed only when
+every side and its top meet a block with collision; 0.10.0 emptied a corner chest on the box whose one open side held a
+neighbour's sign. 96 JUnit, 35 GameTests (`test runGameTestServer`); the new assertion fails on 0.10.0's rule. Booth not
+run (Rusty playing on this machine).
+
+**0.10.0 (2026-11-30), released 2026-12-01 01:09 UTC in pack 1.100.0** on Rusty's "can we get it on the server?"; the
+booth was not run (he was playing on this machine), JUnit and GameTests green; jar `ec10d9dc`. Before release: a group's containers stay together and are numbered in walking
 order, and a sealed container (no sign possible, covered) is an inbox ([D-0018](decisions/D-0018.md)); Rusty's
 villa storage room had Food 1/3, 2/3 and 3/3 apart. 96 JUnit and 35 GameTests green (`test runGameTestServer`), each
-new test caught by its mutation; the gametest server names Vanilla Wheels 1.19.0, the box's. **Open: the release
-gate's booth** (Rusty was playing on this machine, so no second client), then his go.
+new test caught by its mutation; the gametest server names Vanilla Wheels 1.19.0, the box's. On the box after the release the
+storage room regrouped (Food 1/3, 2/3, 3/3 side by side) and both drop chests emptied.
 
 Previously: version 0.9.1, built 2026-10-21.
 
