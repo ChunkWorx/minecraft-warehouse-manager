@@ -10,7 +10,9 @@ import static org.junit.jupiter.api.Assertions.*;
  * smallest into Misc, keep the largest); exactly the top groups; spare chests split the largest
  * group first; a group larger than one chest takes several with ordinals; sticky previous labels;
  * the chest holding most of a group receives it; leftover chests go to the fullest group; every
- * leaf routes to a labelled chest; duplicate chest ids rejected. */
+ * leaf routes to a labelled chest; duplicate chest ids rejected; a group scattered by its previous
+ * labels is gathered (D-0018); ordinals follow position; a compacted plan is stable; a double chest
+ * never trades with a single. */
 final class PlannerTest {
     private static final Taxonomy T = Taxonomy.STANDARD;
     private static int placed;
@@ -108,8 +110,7 @@ final class PlannerTest {
         var chests = List.of(chest("c0", 27), chest("c1", 27), chest("c2", 27), chest("c3", 27, STONE, 20), chest("c4", 27), chest("c5", 27));
         var p = plan(chests, Map.of(STONE, 40, FOOD, 1));
         var stone = p.routes().get(STONE);
-        assertEquals("c3", stone.get(0));
-        assertTrue(stone.size() == 2 && (stone.get(1).equals("c2") || stone.get(1).equals("c4")), stone.toString());
+        assertTrue(stone.size() == 2 && stone.contains("c3") && (stone.contains("c2") || stone.contains("c4")), stone.toString());
     }
     @Test void siblingGroupsClusterTogether() {
         var chests = new ArrayList<Planner.Chest>();
@@ -130,5 +131,83 @@ final class PlannerTest {
         assertThrows(IllegalArgumentException.class, () -> plan(List.of(chest("a", 27), chest("a", 27)), Map.of()));
         assertThrows(IllegalArgumentException.class, () -> chest("a", 0));
         assertThrows(UnsupportedOperationException.class, () -> plan(chests(1), Map.of()).routes().clear());
+    }
+    /** effects: the indices, in the order made, of the chests a leaf routes to. */
+    private static List<Integer> at(Planner.Plan p, String leaf, List<Planner.Chest> chests) {
+        var out = new ArrayList<Integer>();
+        for (var id : p.routes().get(leaf)) for (int i = 0; i < chests.size(); i++) if (chests.get(i).id().equals(id)) out.add(i);
+        return out;
+    }
+    @Test void aGroupScatteredByItsPreviousLabelsIsGathered() {
+        placed = 0;
+        var chests = chests(6);
+        var demand = Map.of(STONE, 40, FOOD, 1);
+        var first = plan(chests, demand);
+        var node = first.labels().get(first.routes().get(STONE).get(0)).node();
+        var previous = new HashMap<String, String>();
+        for (var e : first.labels().entrySet()) previous.put(e.getKey(), e.getValue().node());
+        // Stone's two chests at both ends of the row, the others' groups shifted into the middle.
+        var middle = new ArrayList<String>();
+        for (int i = 0; i < 6; i++) if (!node.equals(previous.get("c" + i))) middle.add(previous.get("c" + i));
+        previous.clear();
+        previous.put("c0", node); previous.put("c5", node);
+        for (int i = 1; i < 5; i++) previous.put("c" + i, middle.get(i - 1));
+        var p = Planner.plan(T, chests, demand, previous);
+        var stone = at(p, STONE, chests);
+        assertEquals(2, stone.size(), stone.toString());
+        assertEquals(1, Math.abs(stone.get(0) - stone.get(1)), stone.toString());
+        assertCoversEverything(p, chests);
+    }
+    @Test void ordinalsFollowPositionNotTheOrderChestsWereClaimed() {
+        placed = 0;
+        var chests = List.of(chest("c0", 27), chest("c1", 27), chest("c2", 27, STONE, 27), chest("c3", 27), chest("c4", 27));
+        var p = plan(chests, Map.of(STONE, 70, FOOD, 1));
+        var stone = p.routes().get(STONE);
+        assertEquals(3, stone.size(), stone.toString());
+        var xs = new ArrayList<Integer>();
+        for (var id : stone) for (var c : chests) if (c.id().equals(id)) xs.add(c.x());
+        var sorted = new ArrayList<>(xs); Collections.sort(sorted);
+        assertEquals(sorted, xs);
+        for (int i = 0; i < 3; i++) assertEquals(i + 1, p.labels().get(stone.get(i)).ordinal());
+        // Stacked: the top one is 1, then the one beneath it.
+        var column = List.of(new Planner.Chest("low", 27, Map.of(), 0, 0, 0), new Planner.Chest("high", 27, Map.of(), 0, 1, 0),
+                new Planner.Chest("other", 27, Map.of(), 5, 0, 0));
+        var q = Planner.plan(T, column, Map.of(STONE, 40), Map.of());
+        assertEquals(List.of("high", "low"), q.routes().get(STONE));
+    }
+    @Test void aCompactedPlanIsStable() {
+        placed = 0;
+        var chests = chests(14);
+        var demand = Map.of(STONE, 90, FOOD, 60, WOOD, 30, TOOLS, 2, DROPS, 1);
+        var previous = new HashMap<String, String>();
+        var p = plan(chests, demand);
+        // Shuffle the groups among the chests, then let the planner compact them twice.
+        var nodes = new ArrayList<String>();
+        for (var c : chests) nodes.add(p.labels().get(c.id()).node());
+        Collections.rotate(nodes, 5); Collections.swap(nodes, 0, 7); Collections.swap(nodes, 3, 11);
+        for (int i = 0; i < chests.size(); i++) previous.put(chests.get(i).id(), nodes.get(i));
+        var once = Planner.plan(T, chests, demand, previous);
+        var again = new HashMap<String, String>();
+        for (var e : once.labels().entrySet()) again.put(e.getKey(), e.getValue().node());
+        var twice = Planner.plan(T, chests, demand, again);
+        assertEquals(once.labels(), twice.labels());
+        assertCoversEverything(twice, chests);
+        for (var leaf : List.of(STONE, FOOD, WOOD)) {
+            var idx = at(twice, leaf, chests);
+            var sorted = new ArrayList<>(idx); Collections.sort(sorted);
+            assertEquals(sorted.size() - 1, sorted.get(sorted.size() - 1) - sorted.get(0), leaf + " " + idx);
+        }
+    }
+    @Test void aDoubleChestNeverTradesWithASingle() {
+        placed = 0;
+        var chests = List.of(chest("d0", 54), chest("s1", 27), chest("s2", 27), chest("s3", 27), chest("d4", 54));
+        var demand = Map.of(STONE, 100, FOOD, 1, TOOLS, 1, DROPS, 1);
+        var first = plan(chests, demand);
+        var node = first.labels().get(first.routes().get(STONE).get(0)).node();
+        // Stone held both doubles, at the two ends; a single between them may not trade for one.
+        var p = Planner.plan(T, chests, demand, Map.of("d0", node, "d4", node));
+        assertEquals(Set.of("d0", "d4"), Set.copyOf(p.routes().get(STONE)));
+        assertEquals(node, p.labels().get("d0").node());
+        assertCoversEverything(p, chests);
     }
 }

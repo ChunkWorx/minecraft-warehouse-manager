@@ -239,6 +239,34 @@ public final class WarehouseGameTests {
             h.assertTrue(m.plan().labels().containsKey(unit.get().id()), "lone half is labelled");
         });
     }
+    @GameTest(template = "house", timeoutTicks = 400, skyAccess = true) public void aSealedChestIsAnInboxEmptiedIntoTheWarehouse(GameTestHelper h) {
+        house(h); loot(h);
+        // A hoppers' drop chest: under the floor beneath a chest, stone on every side (D-0018). And
+        // one flush with the floor, its lid open to the room, which stays storage.
+        var sealed = new BlockPos(12, 1, 3);
+        var flush = new BlockPos(6, 1, 6);
+        h.setBlock(sealed, chest(Direction.WEST, ChestType.SINGLE));
+        h.setBlock(flush, chest(Direction.NORTH, ChestType.SINGLE));
+        fill(chestAt(h, sealed), Items.COBBLESTONE, 20, Items.BREAD, 5, Items.IRON_INGOT, 2);
+        fill(chestAt(h, flush), Items.STONE, 3);
+        var before = census(h);
+        count(chestAt(h, sealed), before); count(chestAt(h, flush), before);
+        h.setBlock(MANAGER, WarehouseManager.BLOCK.get());
+        h.succeedWhen(() -> {
+            var m = manager(h);
+            h.assertTrue(m.settled(), "settled");
+            var in = m.units().stream().filter(u -> u.primary().equals(h.absolutePos(sealed))).findFirst();
+            h.assertTrue(in.isPresent(), "the sealed chest is managed: " + m.units());
+            h.assertTrue(!m.plan().labels().containsKey(in.get().id()), "the sealed chest has no group: " + m.plan().labels().get(in.get().id()));
+            for (var route : m.plan().routes().values()) h.assertTrue(!route.contains(in.get().id()), "nothing is routed into the sealed chest");
+            h.assertTrue(chestAt(h, sealed).isEmpty(), "the sealed chest is emptied");
+            var open = m.units().stream().filter(u -> u.primary().equals(h.absolutePos(flush))).findFirst();
+            h.assertTrue(open.isPresent() && m.plan().labels().containsKey(open.get().id()), "the chest open to the room keeps a group");
+            var after = census(h);
+            count(chestAt(h, sealed), after); count(chestAt(h, flush), after);
+            h.assertTrue(after.equals(before), "every item is still in the building: " + before + " -> " + after);
+        });
+    }
     @GameTest(template = "house", timeoutTicks = 600, skyAccess = true) public void emptyHouseIsFurnishedFromChestsInTheBuffer(GameTestHelper h) {
         shell(h);
         h.setBlock(MANAGER, WarehouseManager.BLOCK.get());

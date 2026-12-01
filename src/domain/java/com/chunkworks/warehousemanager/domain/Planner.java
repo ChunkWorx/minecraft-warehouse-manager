@@ -10,7 +10,9 @@ import java.util.*;
  * Labels stick: a container keeps its group when that group still needs a container. Containers
  * cluster: a group's second container is the free one nearest its first, and a group's first is
  * near its siblings' containers, so "Food 1/2" and "Food 2/2" stand together and Stone stands by
- * Wood. */
+ * Wood. Labels sticking lets a group that grew and shrank over time end up scattered, so the
+ * finished assignment is compacted (D-0018): two containers of equal size trade groups while that
+ * shortens the groups' spans, and each group's containers are numbered along a walk through them. */
 public final class Planner {
     /** A managed container: its id, slot capacity, the slots each leaf currently occupies, and
      * where it stands. */
@@ -28,7 +30,7 @@ public final class Planner {
     /** The group on a container's sign: {@code ordinal} of {@code total} containers for the node. */
     public record Label(String node, int ordinal, int total) {}
     /** AF: {@code labels} maps every container to its label; {@code routes} maps every leaf to the
-     * containers that accept it, best first; {@code cut} is the set of labelled nodes by demand.
+     * containers that accept it, in the order of their ordinals; {@code cut} is the set of labelled nodes by demand.
      * RI: every route target is labelled with the route's node; ordinals are 1..total. */
     public record Plan(Map<String, Label> labels, Map<String, List<String>> routes, List<String> cut) {
         public Plan { labels = Map.copyOf(labels); routes = Map.copyOf(routes); cut = List.copyOf(cut); }
@@ -37,6 +39,8 @@ public final class Planner {
     }
     /** A group this full of its containers earns another before any group is split. */
     static final double FULL = 0.9;
+    /** At most this many trades per plan; a larger warehouse finishes compacting on later rescans. */
+    static final int MAX_TRADES = 64;
     private Planner() {}
     private static int assigned(Map<String, List<Chest>> fit) {
         int n = 0;
@@ -82,6 +86,8 @@ public final class Planner {
             if (trialFit == null) unsplittable.add(pick); else { cut = trial; fit = trialFit; }
         }
         state.spare(fit, cut, folded);
+        compact(fit);
+        for (var e : fit.entrySet()) e.setValue(walk(e.getValue()));
         var labels = new HashMap<String, Label>();
         var routes = new HashMap<String, List<String>>();
         for (var e : fit.entrySet()) {
@@ -97,6 +103,72 @@ public final class Planner {
         var order = new ArrayList<>(cut);
         order.sort(Comparator.comparingInt((String n) -> -state.demand(n, folded)).thenComparing(n -> n));
         return new Plan(labels, routes, order);
+    }
+
+    /** requires: the lists are mutable and disjoint. effects: trades the groups of two containers of
+     * equal capacity, the trade that shortens the total span most first, while some trade shortens
+     * it, at most {@link #MAX_TRADES} times. Capacity per group is unchanged, so every group still
+     * covers its demand; every trade strictly shortens the total, so a compact layout is left as it
+     * is and rescans never shuffle it back and forth. */
+    static void compact(Map<String, List<Chest>> fit) {
+        var groups = new ArrayList<List<Chest>>(fit.values());
+        var spans = new double[groups.size()];
+        for (int g = 0; g < groups.size(); g++) spans[g] = span(groups.get(g), -1, null);
+        for (int trade = 0; trade < MAX_TRADES; trade++) {
+            double best = 1e-9; int bg = -1, bi = -1, bh = -1, bj = -1;
+            for (int g = 0; g < groups.size(); g++) {
+                var a = groups.get(g);
+                for (int h = g + 1; h < groups.size(); h++) {
+                    var b = groups.get(h);
+                    if (a.size() == 1 && b.size() == 1) continue;
+                    for (int i = 0; i < a.size(); i++) for (int j = 0; j < b.size(); j++) {
+                        if (a.get(i).capacity() != b.get(j).capacity()) continue;
+                        double gain = spans[g] + spans[h] - span(a, i, b.get(j)) - span(b, j, a.get(i));
+                        if (gain > best) { best = gain; bg = g; bi = i; bh = h; bj = j; }
+                    }
+                }
+            }
+            if (bg < 0) return;
+            var a = groups.get(bg); var b = groups.get(bh);
+            var c = a.get(bi); a.set(bi, b.get(bj)); b.set(bj, c);
+            spans[bg] = span(a, -1, null); spans[bh] = span(b, -1, null);
+        }
+    }
+    /** effects: the length of the shortest tree joining the containers (straight-line distances),
+     * with the one at {@code swap}, when not -1, replaced by {@code with}; 0 for one container. */
+    static double span(List<Chest> list, int swap, Chest with) {
+        int n = list.size();
+        if (n < 2) return 0;
+        var in = new boolean[n]; var reach = new double[n];
+        Arrays.fill(reach, Double.MAX_VALUE); reach[0] = 0;
+        double total = 0;
+        for (int k = 0; k < n; k++) {
+            int u = -1;
+            for (int i = 0; i < n; i++) if (!in[i] && (u < 0 || reach[i] < reach[u])) u = i;
+            in[u] = true; total += reach[u];
+            var cu = u == swap ? with : list.get(u);
+            for (int i = 0; i < n; i++) if (!in[i]) {
+                var ci = i == swap ? with : list.get(i);
+                double d = Math.sqrt(cu.distance(ci));
+                if (d < reach[i]) reach[i] = d;
+            }
+        }
+        return total;
+    }
+    /** effects: the containers in walking order, the order their ordinals follow: the highest
+     * first (then lowest x, then lowest z), then each time the nearest not yet visited, ties
+     * broken the same way. */
+    static List<Chest> walk(List<Chest> list) {
+        Comparator<Chest> reading = Comparator.comparingInt((Chest c) -> -c.y()).thenComparingInt(Chest::x).thenComparingInt(Chest::z);
+        var left = new ArrayList<>(list);
+        var out = new ArrayList<Chest>();
+        var at = Collections.min(left, reading);
+        while (true) {
+            left.remove(at); out.add(at);
+            if (left.isEmpty()) return out;
+            var from = at;
+            at = Collections.min(left, Comparator.comparingLong((Chest c) -> c.distance(from)).thenComparing(reading));
+        }
     }
 
     /** Scratch state for one planning run. */

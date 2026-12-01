@@ -37,7 +37,11 @@ paper       redstone paper
    its group across rescans while that group still needs it, and a group prefers the container
    that already holds most of it, so little moves. Containers cluster: a group's second
    container is the free one nearest its first, and a group's first stands near its siblings'
-   (Stone by Wood by Earth), so "Food 1/2" and "Food 2/2" are neighbours.
+   (Stone by Wood by Earth). Then, because a group that grew and shrank over time can end up
+   scattered, two containers of the same size trade groups whenever that brings the groups
+   closer together, and a group's containers are numbered along a walk through them, the top
+   one first, so "Food 1/3", "2/3" and "3/3" stand side by side in order (D-0018). A layout that
+   is already together is left alone.
 4. **Sorts.** At most four stacks move per tick, and a container a player has open is skipped.
    Once a full pass finds nothing to move the manager goes idle and costs nothing per tick.
 5. **Labels.** A sign that belongs to a container is rewritten: one attached to its faces, or one
@@ -263,7 +267,10 @@ their mod uses the common tags or the usual naming.
 - A container is not managed when the walk cannot reach it: a wall in between, a container
   under open sky, or a building past the 20,000-cell cap. Put a roof over it or move the manager
   nearer.
-- A container is not labelled when every face is blocked and no sign stands within a block.
+- A container nobody can read or reach (no sign on it, no side that could take one, something on
+  top of it), such as a drop chest fed by hoppers under the floor, is an **inbox**: the manager
+  empties it into the warehouse and never stores anything in it (D-0018). A chest set into a floor
+  with its lid open to the room is still storage.
 - Breaking the manager spills whatever was waiting in it. Signs stay, claims are released.
 - "…'s warehouse. You're not on the trusted list." on a chest: the chest is held by a manager
   whose owner has not trusted you. Ask them; they toggle names in the manager's screen. The
@@ -331,11 +338,13 @@ Backpacks+ on the server). `./gradlew runPhotoBooth` opens a client on the booth
 check of the signs, the recipe book, EMI, the parts made for a torch and for a rifle, the trust
 panel, a refusal, a far warehouse loaded by walking into the room and counted by a table's first
 tally and the index's tooltip, and a worn bag's sticks at the table. Both runs need
-`backpacksplus-0.7.0.jar` built in `../minecraft-backpacks-plus` and stop if it is missing.
+`backpacksplus-0.9.0.jar` built in `../minecraft-backpacks-plus` and stop if it is missing.
 `./gradlew build` produces `build/libs/warehousemanager-<version>.jar`.
 
 ## Status
 
+**0.10.0**: a group's chests stand together and are numbered in order, and a chest hidden under
+the floor (a hoppers' drop chest) is an inbox, emptied and never storage (D-0018).
 **0.9.1**: a keyring, or a bundle or box carrying one, never goes into a warehouse (D-0017);
 One went in and could not be taken back out.
 **0.8.0**: your other warehouses load as you walk into one of yours, so their stock is counted

@@ -61,6 +61,21 @@ final class Signs {
         }
         return null;
     }
+    /** effects: true when the unit is an inbox (D-0018): no sign labels it, no horizontal face of
+     * it could take a wall sign, and every block of it is covered from above, so a player can
+     * neither read nor reach it (a chest fed by hoppers under a floor). A chest flush with a floor,
+     * its lid open to the room, is not sealed. */
+    static boolean sealed(Level level, ManagerBlockEntity.Unit unit) {
+        if (!nearby(level, unit, 1, new HashSet<>()).isEmpty()) return false;
+        for (var base : unit.positions()) {
+            if (level.getBlockState(base.above()).isAir()) return false;
+            for (var d : Direction.Plane.HORIZONTAL) {
+                var pos = base.relative(d);
+                if (level.getBlockState(pos).isAir() && Blocks.OAK_WALL_SIGN.defaultBlockState().setValue(WallSignBlock.FACING, d).canSurvive(level, pos)) return false;
+            }
+        }
+        return true;
+    }
     /** effects: writes the four lines on the sign's front unless they already read so. */
     static void write(Level level, BlockPos pos, List<String> lines) {
         if (!(level.getBlockEntity(pos) instanceof SignBlockEntity sign)) return;

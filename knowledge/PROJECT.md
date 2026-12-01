@@ -1,6 +1,14 @@
 # Warehouse Manager
 
-Version 0.9.1, built 2026-10-21.
+Version 0.10.0, built 2026-11-30.
+
+**0.10.0 (2026-11-30), not released**: a group's containers stay together and are numbered in walking
+order, and a sealed container (no sign possible, covered) is an inbox ([D-0018](decisions/D-0018.md)); Rusty's
+villa storage room had Food 1/3, 2/3 and 3/3 apart. 96 JUnit and 35 GameTests green (`test runGameTestServer`), each
+new test caught by its mutation; the gametest server names Vanilla Wheels 1.19.0, the box's. **Open: the release
+gate's booth** (Rusty was playing on this machine, so no second client), then his go.
+
+Previously: version 0.9.1, built 2026-10-21.
 
 **0.9.1 (2026-10-21), not released**: a keyring, or a bundle or box carrying one, goes into a warehouse
 by no path (`warehousemanager:kept_out`, [D-0017](decisions/D-0017.md)); Rusty's went in and the index

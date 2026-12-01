@@ -19,6 +19,9 @@ building craft straight from the chests.** All your warehouses, however far apar
 2. **Place it inside a building** with chests, trapped chests or barrels. It maps the building
    (every floor, through doors, stairs and ladders, but not out under the open sky), then sorts
    and labels. A double chest gets two signs: the group's name, and what's typically in it.
+   A group that needs several chests keeps them side by side, numbered in order (*Food 1/3*, *2/3*,
+   *3/3*). A chest hidden under the floor and fed by hoppers is an **inbox**: whatever lands in it
+   is put away, and nothing is stored there.
 3. **It's yours.** Whoever places the manager owns the warehouse.
 
 **Heads up: existing contents move.** That's the point, but warn anyone else using the building.

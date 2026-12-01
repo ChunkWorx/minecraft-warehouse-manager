@@ -304,6 +304,8 @@ public final class ManagerBlockEntity extends BlockEntity {
                 held.merge(leaf, 1, Integer::sum);
                 demand.merge(leaf, 1, Integer::sum);
             }
+            // A sealed container is an inbox (D-0018): emptied into the warehouse, never given a group.
+            if (Signs.sealed(sl, u)) continue;
             chests.add(new Planner.Chest(u.id(), c.getContainerSize(), held, u.primary().getX(), u.primary().getY(), u.primary().getZ()));
         }
         for (int i = 0; i < buffer.getContainerSize(); i++) if (!buffer.getItem(i).isEmpty()) demand.merge(Facts.leaf(buffer.getItem(i)), 1, Integer::sum);
