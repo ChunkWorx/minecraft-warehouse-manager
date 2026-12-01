@@ -5,7 +5,9 @@ Version 0.10.1, built 2026-11-30.
 **0.10.1 (2026-11-30), not released**: the inbox rule tightened (D-0018's amendment): a container is sealed only when
 every side and its top meet a block with collision; 0.10.0 emptied a corner chest on the box whose one open side held a
 neighbour's sign. 96 JUnit, 35 GameTests (`test runGameTestServer`); the new assertion fails on 0.10.0's rule. Booth not
-run (Rusty playing on this machine).
+run (Rusty playing on this machine). **Open: a flaky GameTest**, `drawsAndDepositsLevelTheWarehouses` fails "the far
+manager holds its chest" about one run in five, on 0.9.1's code as well (1 of 6 at `fa1f5a4`, 2 of 5 on 0.10.1); not
+pinned yet (the far chunk's load against the far manager's first scan is the suspect).
 
 **0.10.0 (2026-11-30), released 2026-12-01 01:09 UTC in pack 1.100.0** on Rusty's "can we get it on the server?"; the
 booth was not run (he was playing on this machine), JUnit and GameTests green; jar `ec10d9dc`. Before release: a group's containers stay together and are numbered in walking
